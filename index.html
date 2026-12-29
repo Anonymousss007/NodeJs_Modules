@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Node.js Modules</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">N</div>
+      <span class="brand-name">Node.js Modules</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label">Light</span>
+      </button>
+      <a class="repo-link" href="https://github.com/Anonymousss007/NodeJs_Modules" target="_blank" rel="noopener noreferrer">
+        GitHub ↗
+      </a>
+    </div>
+  </header>
+
+  <nav class="module-nav" aria-label="Node.js core modules" id="module-nav"></nav>
+
+  <main class="container">
+    <!-- Minimal module summary -->
+    <section class="intro-bar" id="module-overview"></section>
+
+    <!-- Interactive Split-Pane Playground -->
+    <section class="playground-section" aria-label="Interactive Node.js playground">
+      <div class="split-pane" id="split-pane">
+        <!-- Left Pane: Code Editor -->
+        <div class="pane pane-left" id="pane-left">
+          <div class="pane-bar">
+            <span class="pane-label">Code</span>
+            <div class="pane-actions">
+              <button id="btn-load-starter" class="mini-btn" type="button" title="Load starter example">Reset</button>
+              <button id="btn-copy-code" class="mini-btn" type="button" title="Copy code">Copy</button>
+              <button id="btn-clear" class="mini-btn" type="button" title="Clear output">Clear</button>
+              <button id="btn-run" class="run-btn" type="button" title="Run (Ctrl+Enter)">▶ Run</button>
+            </div>
+          </div>
+
+          <textarea
+            id="code-editor"
+            class="code-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            aria-label="Node.js code editor"
+          ></textarea>
+
+          <div class="pane-footer">
+            <span id="editor-status">Ctrl+Enter to run</span>
+            <div class="history-controls">
+              <button id="btn-hist-prev" class="mini-btn" type="button" title="Previous command">‹</button>
+              <button id="btn-hist-next" class="mini-btn" type="button" title="Next command">›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Draggable Divider -->
+        <div class="split-divider" id="split-divider" role="separator" aria-orientation="vertical" aria-label="Resize panes" tabindex="0"></div>
+
+        <!-- Right Pane: Output Iframe -->
+        <div class="pane pane-right" id="pane-right">
+          <div class="pane-bar">
+            <span class="pane-label">Output</span>
+          </div>
+          <iframe
+            id="output-frame"
+            class="output-frame"
+            title="Interactive Node.js output"
+            sandbox="allow-scripts"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Clickable Methods List -->
+    <section class="methods-section">
+      <div class="methods-header">
+        <h2 id="methods-heading">Methods</h2>
+        <span class="methods-hint">Click any method to load its example into the Code editor.</span>
+      </div>
+      <div class="methods-list" id="methods-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Interactive guide for <code>fs</code>, <code>path</code>, <code>os</code>, <code>http</code>, and <code>events</code></span>
+    <a href="https://github.com/Anonymousss007/NodeJs_Modules" target="_blank" rel="noopener noreferrer">
+      github.com/Anonymousss007/NodeJs_Modules
+    </a>
+  </footer>
+
+  <script src="js/modules-data.js"></script>
+  <script src="js/iframe-runtime.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

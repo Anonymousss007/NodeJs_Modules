@@ -1,0 +1,14 @@
+{
+  "name": "nodejs-modules-playground",
+  "version": "1.0.0",
+  "description": "Simple interactive frontend website explaining Node.js core modules (fs, path, os, http, events).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Anonymousss007/NodeJs_Modules.git"
+  },
+  "license": "MIT"
+}
