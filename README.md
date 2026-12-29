@@ -11,6 +11,7 @@ Repository: [github.com/Anonymousss007/NodeJs_Modules](https://github.com/Anonym
 - **`os`** (Operating System) — `platform`, `arch`, `cpus`, `totalmem`, `freemem`, `homedir`, `hostname`, `uptime`, `networkInterfaces` (browser-derived simulation).
 - **`http`** (HTTP Server & Client) — `createServer`, `res.writeHead`, `res.write`, `res.end`, `req.method` / `req.url`, `http.get`, and `http.STATUS_CODES` with an interactive **HTTP Tester** and live HTML/raw response preview.
 - **`events`** (EventEmitter) — `on`, `once`, `emit`, `off`, `listenerCount`, `eventNames`, and `removeAllListeners` with a live **Events Timeline**.
+- **`all-5`** (Combined) — One small status API program combining `http`, `os`, `path`, `fs`, and `events` together.
 
 ## How It Works
 

@@ -653,5 +653,142 @@ emitter.removeAllListeners('alert');
 console.log('After removing alert:', emitter.eventNames());`
       }
     ]
+  },
+  {
+    id: 'all',
+    name: 'all-5',
+    title: 'Combined',
+    color: '#2dd4bf',
+    tagline: 'One small program using http, os, path, fs, and events together.',
+    description:
+      'A tiny system-status API that combines all five core modules: http handles /api/status, os monitors the machine, path builds the log file path from os info, fs saves and reads the log, and events emits notifications for each step.',
+    cjsImport: 'fs · path · os · http · events',
+    esmImport: "import fs from 'node:fs'; // + path, os, http, events",
+    note: 'Click any module below to see its part, or click Reset to run the full combined program.',
+    starterCode: `const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const http = require('http');
+const { EventEmitter } = require('events');
+
+const bus = new EventEmitter();
+
+// path + os: build a log file path using OS info
+const logFile = path.join('/logs', os.platform() + '-' + os.hostname() + '.log');
+fs.mkdirSync(path.dirname(logFile), { recursive: true });
+
+// events: react when status is checked and saved
+bus.on('status', (info) => {
+  console.log('[EVENT] status checked ->', info.platform, info.freeMem);
+});
+bus.on('saved', (file) => {
+  console.log('[EVENT] saved to', file);
+});
+
+// http: small API that ties everything together
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/status') {
+    const info = {
+      platform: os.platform(),
+      arch: os.arch(),
+      freeMem: (os.freemem() / 1024 ** 3).toFixed(2) + ' GB',
+      uptime: Math.round(os.uptime()) + 's'
+    };
+
+    bus.emit('status', info);
+    fs.appendFileSync(logFile, JSON.stringify(info) + '\\n');
+    bus.emit('saved', logFile);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ...info, logFile }, null, 2));
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Try /api/status');
+  }
+});
+
+server.listen(3000);
+
+// Call the API right away
+http.get('http://localhost:3000/api/status', (res) => {
+  let body = '';
+  res.on('data', (chunk) => body += chunk);
+  res.on('end', () => console.log('\\nAPI Response (' + res.statusCode + '):\\n' + body));
+});`,
+    methods: [
+      {
+        name: '1. os — Monitor',
+        short: 'Read platform, arch, memory, and uptime',
+        description: 'Collects basic machine health info from the os module.',
+        params: 'none',
+        returns: 'object',
+        example: `const os = require('os');
+const info = {
+  platform: os.platform(),
+  arch: os.arch(),
+  freeMem: (os.freemem() / 1024 ** 3).toFixed(2) + ' GB',
+  uptime: Math.round(os.uptime()) + 's'
+};
+console.log(info);`
+      },
+      {
+        name: '2. path + os — Log path',
+        short: 'Build a file path from OS values',
+        description: 'Uses path.join() together with os.platform() and os.hostname().',
+        params: '...paths: string[]',
+        returns: 'string',
+        example: `const path = require('path');
+const os = require('os');
+const logFile = path.join('/logs', os.platform() + '-' + os.hostname() + '.log');
+console.log('Log path:', logFile);
+console.log('Folder:', path.dirname(logFile));`
+      },
+      {
+        name: '3. fs — Save & read',
+        short: 'Create folder, write log, read it back',
+        description: 'Uses fs to persist the status line and verify its contents.',
+        params: 'path, data',
+        returns: 'string',
+        example: `const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const logFile = path.join('/logs', os.platform() + '-' + os.hostname() + '.log');
+fs.mkdirSync(path.dirname(logFile), { recursive: true });
+fs.appendFileSync(logFile, 'Checked at ' + new Date().toLocaleTimeString() + '\\n');
+console.log(fs.readFileSync(logFile, 'utf8'));`
+      },
+      {
+        name: '4. events — Notify',
+        short: 'Emit status and saved events',
+        description: 'Broadcasts simple events when steps finish.',
+        params: 'event, ...args',
+        returns: 'boolean',
+        example: `const { EventEmitter } = require('events');
+const bus = new EventEmitter();
+bus.on('status', (msg) => console.log('[EVENT] status:', msg));
+bus.on('saved', (file) => console.log('[EVENT] saved:', file));
+bus.emit('status', 'OK');
+bus.emit('saved', '/logs/status.log');`
+      },
+      {
+        name: '5. http — API call',
+        short: 'Create /api/status and call http.get()',
+        description: 'Serves the JSON status endpoint and fetches it.',
+        params: 'req, res',
+        returns: 'http.Server',
+        example: `const http = require('http');
+const os = require('os');
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ platform: os.platform(), uptime: Math.round(os.uptime()) + 's' }));
+});
+server.listen(3000);
+http.get('http://localhost:3000/api/status', (res) => {
+  let body = '';
+  res.on('data', (c) => body += c);
+  res.on('end', () => console.log('Status', res.statusCode, '->', body));
+});`
+      }
+    ]
   }
 ];
