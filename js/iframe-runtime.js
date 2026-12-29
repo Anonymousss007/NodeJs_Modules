@@ -321,7 +321,7 @@ window.buildIframeRuntimeDoc = function buildIframeRuntimeDoc(initialTheme) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 9px;
+    padding: 5px 9px;
     border-bottom: 1px solid var(--border);
     font: 12px var(--mono);
     cursor: pointer;
@@ -329,6 +329,9 @@ window.buildIframeRuntimeDoc = function buildIframeRuntimeDoc(initialTheme) {
   }
   .fs-item:hover { background: var(--surface); }
   .fs-item.active { background: rgba(56,189,248,0.14); color: var(--accent); }
+  .fs-item.dir { color: var(--warn); }
+  .fs-item.dir.active { color: var(--accent); }
+  .fs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fs-size { font-size: 10.5px; color: var(--muted); flex-shrink: 0; }
   .fs-viewer pre {
     margin: 0;
@@ -634,18 +637,73 @@ window.buildIframeRuntimeDoc = function buildIframeRuntimeDoc(initialTheme) {
 
   function resetVirtualFs() {
     const now = Date.now();
-    vDirs = new Set(['/', '/docs', '/data']);
+    vDirs = new Set([
+      '/',
+      '/a', '/a/b',
+      '/app', '/app/public', '/app/public/images', '/app/src', '/app/src/components', '/app/src/utils',
+      '/data', '/data/a', '/data/a/b',
+      '/docs', '/docs/v1', '/docs/v2',
+      '/etc', '/etc/nginx', '/etc/nginx/sites-enabled',
+      '/folder',
+      '/home', '/home/dev', '/home/dev/project', '/home/user', '/home/user/docs',
+      '/logs',
+      '/override',
+      '/projects', '/projects/web', '/projects/web/src',
+      '/src', '/src/utils',
+      '/users', '/users/alex', '/users/alex/projects', '/users/alex/notes', '/users/dev', '/users/dev/app',
+      '/usr', '/usr/bin',
+      '/var', '/var/log'
+    ]);
     vFiles = {
+      // Root files (fs & path examples)
+      '/README': { content: 'Virtual Node.js workspace containing sample files for all path and fs examples.\\n', mtime: now },
+      '/.gitignore': { content: 'node_modules/\\n*.log\\n.env\\n', mtime: now },
+      '/app.js': { content: "const os = require('os');\\nconsole.log('Platform:', os.platform());\\n", mtime: now },
+      '/archive.tar.gz': { content: '(simulated compressed archive)\\n', mtime: now },
       '/hello.txt': { content: 'Hello from Node.js virtual filesystem!\\nEdit or overwrite me using fs.writeFileSync().\\n', mtime: now },
       '/notes.txt': { content: 'Tip: Use path.join() to combine folders safely.\\n', mtime: now },
       '/package.json': { content: JSON.stringify({ name: 'nodejs-modules-playground', version: '1.0.0', private: true }, null, 2) + '\\n', mtime: now },
-      '/app.js': { content: "const os = require('os');\\nconsole.log('Platform:', os.platform());\\n", mtime: now },
-      '/docs/guide.md': { content: '# Node.js Core Modules\\n\\nCovers fs, path, os, http, and events.\\n', mtime: now },
+
+      // /a & /override (path.resolve example)
+      '/override/c.txt': { content: 'Resolved from /override/c.txt\\n', mtime: now },
+
+      // /app (path.join & path.relative examples)
+      '/app/public/images/logo.png': { content: '(simulated PNG image data)\\n', mtime: now },
+      '/app/src/components/Button.js': { content: 'export const Button = () => "<button>Click</button>";\\n', mtime: now },
+      '/app/src/utils/format.js': { content: 'export const formatName = (s) => s.trim().toUpperCase();\\n', mtime: now },
+
+      // /data (fs & path.relative examples)
       '/data/users.json': { content: JSON.stringify([
         { id: 1, name: 'Alice', role: 'Backend' },
         { id: 2, name: 'Bob', role: 'Frontend' },
         { id: 3, name: 'Priya', role: 'DevOps' }
-      ], null, 2) + '\\n', mtime: now }
+      ], null, 2) + '\\n', mtime: now },
+      '/data/a/b/c.txt': { content: 'Relative target file inside /data/a/b/c.txt\\n', mtime: now },
+
+      // /docs (fs & path.join examples)
+      '/docs/guide.md': { content: '# Node.js Core Modules\\n\\nCovers fs, path, os, http, and events.\\n', mtime: now },
+      '/docs/v2/index.md': { content: '# Docs v2\\n\\nUpdated documentation.\\n', mtime: now },
+
+      // /folder (path.dirname example)
+      '/folder/file.json': { content: JSON.stringify({ example: 'path.dirname("folder/file.json")' }, null, 2) + '\\n', mtime: now },
+
+      // /home (path.parse & path.basename examples)
+      '/home/user/docs/report.pdf': { content: '(simulated PDF document: Q4 report)\\n', mtime: now },
+
+      // /projects (path.format example)
+      '/projects/web/src/server.mjs': { content: "import http from 'node:http';\\nconsole.log('ESM server ready');\\n", mtime: now },
+
+      // /src (path.join, path.resolve & path.isAbsolute examples)
+      '/src/app.js': { content: "console.log('Main app entry');\\n", mtime: now },
+      '/src/index.js': { content: "console.log('Index entry');\\n", mtime: now },
+      '/src/utils/helper.js': { content: 'module.exports = { greet: (name) => "Hi " + name };\\n', mtime: now },
+
+      // /users (path starter & path.dirname examples)
+      '/users/alex/notes/todo.md': { content: '- Explore path.join()\\n- Try path.relative()\\n- Build status API\\n', mtime: now },
+      '/users/dev/app/index.js': { content: "console.log('Developer app');\\n", mtime: now },
+
+      // /var (path.basename example)
+      '/var/log/server.log': { content: '[INFO] Server started on port 3000\\n', mtime: now }
     };
     selectedFile = '/hello.txt';
     renderFs();
@@ -1205,19 +1263,61 @@ window.buildIframeRuntimeDoc = function buildIframeRuntimeDoc(initialTheme) {
   function renderFs() {
     const listEl = document.getElementById('fs-list');
     const viewerEl = document.getElementById('fs-viewer');
-    const files = Object.keys(vFiles).sort();
-    document.getElementById('count-fs').textContent = String(files.length);
-    listEl.innerHTML = files.map((f) => {
-      const sz = new TextEncoder().encode(vFiles[f].content).length;
-      return '<div class="fs-item ' + (f === selectedFile ? 'active' : '') + '" data-file="' + esc(f) + '"><span>' + esc(f) + '</span><span class="fs-size">' + sz + ' B</span></div>';
+    const fileKeys = Object.keys(vFiles);
+    document.getElementById('count-fs').textContent = String(fileKeys.length);
+
+    // Build full hierarchical list of directories and files
+    const entries = [];
+    function walk(dir, depth) {
+      const children = fsModule.readdirSync(dir);
+      const dirs = [];
+      const files = [];
+      for (const name of children) {
+        const full = dir === '/' ? '/' + name : dir + '/' + name;
+        if (Object.prototype.hasOwnProperty.call(vFiles, full)) files.push({ name, full });
+        else if (vDirs.has(full)) dirs.push({ name, full });
+      }
+      for (const d of dirs) {
+        entries.push({ type: 'dir', name: d.name, full: d.full, depth });
+        walk(d.full, depth + 1);
+      }
+      for (const f of files) {
+        entries.push({ type: 'file', name: f.name, full: f.full, depth });
+      }
+    }
+    entries.push({ type: 'dir', name: '/', full: '/', depth: 0 });
+    walk('/', 1);
+
+    listEl.innerHTML = entries.map((item) => {
+      const pad = 8 + item.depth * 14;
+      const isActive = item.full === selectedFile;
+      if (item.type === 'dir') {
+        const childCount = fsModule.readdirSync(item.full).length;
+        return '<div class="fs-item dir ' + (isActive ? 'active' : '') + '" style="padding-left:' + pad + 'px" data-file="' + esc(item.full) + '" data-kind="dir">' +
+          '<span class="fs-name">📁 ' + esc(item.name === '/' ? '/' : item.name + '/') + '</span>' +
+          '<span class="fs-size">' + childCount + ' item' + (childCount === 1 ? '' : 's') + '</span></div>';
+      }
+      const sz = new TextEncoder().encode(vFiles[item.full].content).length;
+      return '<div class="fs-item ' + (isActive ? 'active' : '') + '" style="padding-left:' + pad + 'px" data-file="' + esc(item.full) + '" data-kind="file">' +
+        '<span class="fs-name">📄 ' + esc(item.name) + '</span>' +
+        '<span class="fs-size">' + sz + ' B</span></div>';
     }).join('');
+
     listEl.querySelectorAll('.fs-item').forEach((el) => {
       el.onclick = () => { selectedFile = el.dataset.file; renderFs(); };
     });
-    if (selectedFile && vFiles[selectedFile]) {
+
+    if (selectedFile && Object.prototype.hasOwnProperty.call(vFiles, selectedFile)) {
       viewerEl.innerHTML = '<div class="fs-viewer-head">' + esc(selectedFile) + '</div><pre>' + esc(vFiles[selectedFile].content) + '</pre>';
+    } else if (selectedFile && vDirs.has(selectedFile)) {
+      const kids = fsModule.readdirSync(selectedFile);
+      const body = kids.length ? kids.map((k) => {
+        const full = selectedFile === '/' ? '/' + k : selectedFile + '/' + k;
+        return (vDirs.has(full) ? '📁 ' + k + '/' : '📄 ' + k);
+      }).join('\\n') : '(empty directory)';
+      viewerEl.innerHTML = '<div class="fs-viewer-head">' + esc(selectedFile) + ' (directory)</div><pre>' + esc(body) + '</pre>';
     } else {
-      viewerEl.innerHTML = '<div class="fs-viewer-head">No file selected</div><pre style="color:var(--muted);">Create a file with fs.writeFileSync() to view it here.</pre>';
+      viewerEl.innerHTML = '<div class="fs-viewer-head">No file selected</div><pre style="color:var(--muted);">Click any folder or file to inspect it.</pre>';
     }
   }
 
